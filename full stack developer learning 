@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Alexander Portfolio</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #123c69;
+            color: white;
+            text-align: center;
+            padding: 35px 15px;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #123c69;
+        }
+
+        button {
+            background-color: #123c69;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        footer {
+            background-color: #123c69;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Alexander Kwesi Mcarthy</h1>
+        <p>Future Full-Stack Developer</p>
+    </header>
+
+    <main>
+
+        <section>
+            <h2>About Me</h2>
+            <p>
+                Welcome to my personal portfolio.
+                I am learning web development and
+                building my skills to become a
+                professional developer.
+            </p>
+        </section>
+
+        <section>
+            <h2>My Skills</h2>
+            <p>HTML</p>
+            <p>CSS</p>
+            <p>JavaScript (Learning)</p>
+        </section>
+
+        <section>
+            <h2>Contact Me</h2>
+            <p>Let's work together!</p>
+            <button>Contact Me</button>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Copyright 2026 Alexander</p>
+    </footer>
+
+</body>
+</html>
