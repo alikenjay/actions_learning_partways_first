@@ -1,0 +1,23 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AutoGarage Manager</title>
+
+    <style>
+        body {
+            background-color: lightgray;
+        }
+
+        h1 {
+            color: blue;
+        }
+    </style>
+
+</head>
+<body>
+
+    <h1>Welcome to AutoGarage Manager</h1>
+
+</body>
+</html>
