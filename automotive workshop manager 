@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>AutoGarage Manager</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 15px;
+}
+
+header {
+    background: #0b2545;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+
+h2, h3 {
+    color: #0b2545;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #1565c0;
+    color: white;
+    border: none;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete-btn {
+    background: #dc2626;
+    padding: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #0b2545;
+    color: white;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>AutoGarage Manager</h1>
+
+<p>Customer Management System</p>
+
+</header>
+
+<div class="container">
+
+<h2>Register New Customer</h2>
+
+<form id="customerForm">
+
+<label>Customer Name</label>
+
+<input type="text" id="name"
+placeholder="Enter customer name" required>
+
+<label>Phone Number</label>
+
+<input type="tel" id="phone"
+placeholder="Enter phone number" required>
+
+<label>Email Address</label>
+
+<input type="email" id="email"
+placeholder="Enter email">
+
+<label>Vehicle Registration</label>
+
+<input type="text" id="registration"
+placeholder="Enter registration" required>
+
+<label>Vehicle Make</label>
+
+<input type="text" id="make"
+placeholder="e.g. Nissan" required>
+
+<label>Vehicle Model</label>
+
+<input type="text" id="model"
+placeholder="e.g. Altima" required>
+
+<button type="submit">
+Register Customer
+</button>
+
+</form>
+
+</div>
+
+<div class="container">
+
+<h2>Registered Customers</h2>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Phone</th>
+<th>Vehicle</th>
+<th>Registration</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="customerList">
+</tbody>
+
+</table>
+
+</div>
+
+<p id="message"></p>
+
+<button type="button" id="clearAll">
+Clear All Customers
+</button>
+
+</div>
+
+<script>
+
+// STEP 1: Load saved customers
+
+let customers = JSON.parse(
+    localStorage.getItem("customers") || "[]"
+);
+
+// Get HTML elements
+
+const customerForm =
+document.getElementById("customerForm");
+
+const customerList =
+document.getElementById("customerList");
+
+const message =
+document.getElementById("message");
+
+
+// STEP 2: Save customers
+
+function saveCustomers() {
+
+    localStorage.setItem(
+        "customers",
+        JSON.stringify(customers)
+    );
+
+}
+
+
+// STEP 3: Register new customer
+
+customerForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const customer = {
+
+        name: document.getElementById("name").value.trim(),
+
+        phone: document.getElementById("phone").value.trim(),
+
+        email: document.getElementById("email").value.trim(),
+
+        registration: document.getElementById("registration").value.trim(),
+
+        make: document.getElementById("make").value.trim(),
+
+        model: document.getElementById("model").value.trim()
+
+    };
+
+    customers.push(customer);
+
+    saveCustomers();
+
+    displayCustomers();
+
+    customerForm.reset();
+
+    message.textContent =
+    "Customer saved successfully!";
+
+});
+
+
+// STEP 4: Display customers
+
+function displayCustomers() {
+
+    customerList.innerHTML = "";
+
+    customers.forEach(function(customer, index) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            customer.name,
+            customer.phone,
+            customer.make + " " + customer.model,
+            customer.registration
+        ];
+
+        values.forEach(function(value) {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        });
+
+        const actionCell = document.createElement("td");
+
+        const deleteButton =
+        document.createElement("button");
+
+        deleteButton.textContent = "Delete";
+
+        deleteButton.className = "delete-btn";
+
+        deleteButton.addEventListener("click", function() {
+
+            customers.splice(index, 1);
+
+            saveCustomers();
+
+            displayCustomers();
+
+            message.textContent =
+            "Customer deleted successfully.";
+
+        });
+
+        actionCell.appendChild(deleteButton);
+
+        row.appendChild(actionCell);
+
+        customerList.appendChild(row);
+
+    });
+
+}
+
+
+// STEP 5: Clear all customers
+
+document.getElementById("clearAll")
+.addEventListener("click", function() {
+
+    if (confirm("Delete all customer records?")) {
+
+        customers = [];
+
+        saveCustomers();
+
+        displayCustomers();
+
+        message.textContent =
+        "All customer records deleted.";
+
+    }
+
+});
+
+
+// STEP 6: Display saved records when page opens
+
+displayCustomers();
+
+</script>
+
+</body>
+</html>
