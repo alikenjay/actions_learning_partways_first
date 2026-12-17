@@ -380,8 +380,11 @@ document.getElementById("jobForm")
 
     const job = {
       id: "JOB-" + Date.now(),
+      
       customerId: customer.id,
       vehicleId: vehicle.id,
+  date: new Date().toLocaleDateString(),
+  time: new Date ().toLocaleTimeString(),
 
       complaint: document.getElementById("complaint").value.trim(),
       diagnosis: document.getElementById("diagnosis").value.trim(),
@@ -391,6 +394,7 @@ document.getElementById("jobForm")
       status: document.getElementById("jobStatus").value,
 
       date: new Date().toLocaleDateString()
+      
     };
 
     if (!job.complaint || !job.diagnosis ||
@@ -443,6 +447,7 @@ function displayJobs() {
       <h3>${escapeHTML(job.id)}</h3>
 
       <p><strong>Date:</strong> ${escapeHTML(job.date)}</p>
+<p><strong>Time Received:</strong> ${escapeHTML(job.time)}</p>
 
       <p><strong>Customer:</strong>
         ${escapeHTML(customer ? customer.name : "Customer not found")}
