@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGarage Manager - Job Cards</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  margin: 0;
+  padding: 15px;
+  color: #1e293b;
+}
+
+header {
+  background: #123b63;
+  color: white;
+  text-align: center;
+  padding: 22px 12px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  margin: 0 0 8px;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+.panel {
+  background: white;
+  padding: 18px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+h2 {
+  color: #123b63;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 13px;
+  margin-bottom: 6px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+button {
+  background: #123b63;
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+button:hover {
+  background: #1d568a;
+}
+
+.delete-button {
+  background: #b91c1c;
+  margin-left: 5px;
+}
+
+.job-card {
+  border: 1px solid #dbe3ed;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+
+.job-card h3 {
+  margin-top: 0;
+  color: #123b63;
+}
+
+.job-card p {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e0f2fe;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.small-note {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  flex: 1;
+  min-width: 110px;
+  background: #eaf2fa;
+  padding: 14px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 24px;
+  color: #123b63;
+}
+
+.empty {
+  color: #64748b;
+  text-align: center;
+  padding: 15px;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 9px;
+  }
+  .panel {
+    padding: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AutoGarage Manager</h1>
+  <p>Digital Automotive Repair Job Cards</p>
+</header>
+
+<div class="container">
+
+  <section class="panel">
+    <h2>Workshop Dashboard</h2>
+    <div class="stats">
+      <div class="stat">
+        <strong id="totalJobs">0</strong>
+        Total Jobs
+      </div>
+      <div class="stat">
+        <strong id="pendingJobs">0</strong>
+        Pending
+      </div>
+      <div class="stat">
+        <strong id="completedJobs">0</strong>
+        Completed
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Create New Job Card</h2>
+
+    <form id="jobForm">
+
+      <label for="customerSelect">Select Customer</label>
+      <select id="customerSelect" required>
+        <option value="">Choose a customer</option>
+      </select>
+
+      <label for="vehicleSelect">Select Customer's Vehicle</label>
+      <select id="vehicleSelect" required disabled>
+        <option value="">Select a customer first</option>
+      </select>
+
+      <label for="complaint">Customer Complaint</label>
+      <textarea id="complaint"
+        placeholder="Example: Engine overheats while driving"
+        required></textarea>
+
+      <label for="diagnosis">Technician's Diagnosis</label>
+      <textarea id="diagnosis"
+        placeholder="Example: Cooling fan not operating"
+        required></textarea>
+
+      <label for="repairs">Required Repairs</label>
+      <textarea id="repairs"
+        placeholder="Example: Repair cooling fan circuit and test system"
+        required></textarea>
+
+      <label for="technician">Assigned Technician</label>
+      <input id="technician"
+        type="text"
+        placeholder="Enter technician's name"
+        required>
+
+      <label for="jobStatus">Repair Status</label>
+      <select id="jobStatus" required>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+
+      <button type="submit">Save Job Card</button>
+
+      <p class="small-note">
+        Select a registered customer and one of their vehicles.
+      </p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Workshop Job Cards</h2>
+    <div id="jobList">
+      <p class="empty">No job cards have been created yet.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// LOAD EXISTING CUSTOMER AND VEHICLE RECORDS
+
+let customers = JSON.parse(
+  localStorage.getItem("customers") || "[]"
+);
+
+let vehicles = JSON.parse(
+  localStorage.getItem("vehicles") || "[]"
+);
+
+let jobCards = JSON.parse(
+  localStorage.getItem("jobCards") || "[]"
+);
+
+// SAVE JOB CARDS
+
+function saveJobs() {
+  localStorage.setItem("jobCards", JSON.stringify(jobCards));
+}
+
+// SAFELY DISPLAY TEXT ENTERED BY USERS
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(character) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[character];
+  });
+}
+
+// FILL CUSTOMER DROPDOWN
+
+function loadCustomers() {
+  const customerSelect = document.getElementById("customerSelect");
+
+  customerSelect.innerHTML =
+    '<option value="">Choose a customer</option>';
+
+  customers.forEach(function(customer) {
+    const option = document.createElement("option");
+    option.value = customer.id;
+    option.textContent =
+      customer.name + " - " + customer.phone;
+
+    customerSelect.appendChild(option);
+  });
+}
+
+// LOAD ONLY THE SELECTED CUSTOMER'S VEHICLES
+
+function loadCustomerVehicles() {
+  const customerId =
+    document.getElementById("customerSelect").value;
+
+  const vehicleSelect =
+    document.getElementById("vehicleSelect");
+
+  vehicleSelect.innerHTML =
+    '<option value="">Choose a vehicle</option>';
+
+  if (!customerId) {
+    vehicleSelect.disabled = true;
+    vehicleSelect.innerHTML =
+      '<option value="">Select a customer first</option>';
+    return;
+  }
+
+  const customerVehicles = vehicles.filter(function(vehicle) {
+    return vehicle.customerId === customerId;
+  });
+
+  customerVehicles.forEach(function(vehicle) {
+    const option = document.createElement("option");
+
+    option.value = vehicle.id;
+
+    option.textContent =
+      vehicle.registration + " - " +
+      vehicle.make + " " + vehicle.model;
+
+    vehicleSelect.appendChild(option);
+  });
+
+  vehicleSelect.disabled = customerVehicles.length === 0;
+
+  if (customerVehicles.length === 0) {
+    vehicleSelect.innerHTML =
+      '<option value="">This customer has no linked vehicles</option>';
+  }
+}
+
+// RESPOND WHEN CUSTOMER CHANGES
+
+document.getElementById("customerSelect")
+  .addEventListener("change", loadCustomerVehicles);
+
+// CREATE A NEW JOB CARD
+
+document.getElementById("jobForm")
+  .addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    // Find selected customer and vehicle
+
+    const customerId =
+      document.getElementById("customerSelect").value;
+
+    const vehicleId =
+      document.getElementById("vehicleSelect").value;
+
+    const customer = customers.find(function(item) {
+      return item.id === customerId;
+    });
+
+    const vehicle = vehicles.find(function(item) {
+      return item.id === vehicleId &&
+             item.customerId === customerId;
+    });
+
+    if (!customer || !vehicle) {
+      alert("Please select a valid customer and their vehicle.");
+      return;
+    }
+
+    // Create job card
+
+    const job = {
+      id: "JOB-" + Date.now(),
+      customerId: customer.id,
+      vehicleId: vehicle.id,
+
+      complaint: document.getElementById("complaint").value.trim(),
+      diagnosis: document.getElementById("diagnosis").value.trim(),
+      repairs: document.getElementById("repairs").value.trim(),
+      technician: document.getElementById("technician").value.trim(),
+
+      status: document.getElementById("jobStatus").value,
+
+      date: new Date().toLocaleDateString()
+    };
+
+    if (!job.complaint || !job.diagnosis ||
+        !job.repairs || !job.technician) {
+      alert("Please complete all required fields.");
+      return;
+    }
+
+    jobCards.push(job);
+
+    saveJobs();
+
+    this.reset();
+
+    document.getElementById("vehicleSelect").disabled = true;
+    document.getElementById("vehicleSelect").innerHTML =
+      '<option value="">Select a customer first</option>';
+
+    displayJobs();
+
+    alert("Job card saved successfully!");
+  });
+
+// DISPLAY ALL JOB CARDS
+
+function displayJobs() {
+  const jobList = document.getElementById("jobList");
+
+  jobList.innerHTML = "";
+
+  if (jobCards.length === 0) {
+    jobList.innerHTML =
+      '<p class="empty">No job cards have been created yet.</p>';
+  }
+
+  jobCards.slice().reverse().forEach(function(job) {
+
+    const customer = customers.find(function(item) {
+      return item.id === job.customerId;
+    });
+
+    const vehicle = vehicles.find(function(item) {
+      return item.id === job.vehicleId;
+    });
+
+    const card = document.createElement("div");
+    card.className = "job-card";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(job.id)}</h3>
+
+      <p><strong>Date:</strong> ${escapeHTML(job.date)}</p>
+
+      <p><strong>Customer:</strong>
+        ${escapeHTML(customer ? customer.name : "Customer not found")}
+      </p>
+
+      <p><strong>Phone:</strong>
+        ${escapeHTML(customer ? customer.phone : "Not available")}
+      </p>
+
+      <p><strong>Vehicle:</strong>
+        ${escapeHTML(vehicle
+          ? vehicle.make + " " + vehicle.model
+          : "Vehicle not found")}
+      </p>
+
+      <p><strong>Registration:</strong>
+        ${escapeHTML(vehicle ? vehicle.registration : "Not available")}
+      </p>
+
+      <p><strong>Customer Complaint:</strong>
+        ${escapeHTML(job.complaint)}
+      </p>
+
+      <p><strong>Technician Diagnosis:</strong>
+        ${escapeHTML(job.diagnosis)}
+      </p>
+
+      <p><strong>Required Repairs:</strong>
+        ${escapeHTML(job.repairs)}
+      </p>
+
+      <p><strong>Technician:</strong>
+        ${escapeHTML(job.technician)}
+      </p>
+
+      <p><strong>Status:</strong>
+        <span class="status">${escapeHTML(job.status)}</span>
+      </p>
+
+      <label>Update Repair Status</label>
+      <select class="status-control"
+        data-job-id="${escapeHTML(job.id)}">
+        <option value="Pending" ${job.status === "Pending" ? "selected" : ""}>
+          Pending
+        </option>
+        <option value="In Progress" ${job.status === "In Progress" ? "selected" : ""}>
+          In Progress
+        </option>
+        <option value="Completed" ${job.status === "Completed" ? "selected" : ""}>
+          Completed
+        </option>
+      </select>
+
+      <button class="delete-button delete-job"
+        data-job-id="${escapeHTML(job.id)}">
+        Delete Job Card
+      </button>
+    `;
+
+    jobList.appendChild(card);
+  });
+
+  updateDashboard();
+}
+
+// UPDATE JOB STATUS
+
+document.getElementById("jobList")
+  .addEventListener("change", function(event) {
+
+    if (!event.target.classList.contains("status-control")) {
+      return;
+    }
+
+    const jobId = event.target.dataset.jobId;
+
+    const job = jobCards.find(function(item) {
+      return item.id === jobId;
+    });
+
+    if (job) {
+      job.status = event.target.value;
+      saveJobs();
+      displayJobs();
+    }
+  });
+
+// DELETE A JOB CARD
+
+document.getElementById("jobList")
+  .addEventListener("click", function(event) {
+
+    if (!event.target.classList.contains("delete-job")) {
+      return;
+    }
+
+    const jobId = event.target.dataset.jobId;
+
+    if (confirm("Are you sure you want to delete this job card?")) {
+      jobCards = jobCards.filter(function(job) {
+        return job.id !== jobId;
+      });
+
+      saveJobs();
+      displayJobs();
+    }
+  });
+
+// UPDATE DASHBOARD COUNTS
+
+function updateDashboard() {
+  document.getElementById("totalJobs").textContent =
+    jobCards.length;
+
+  document.getElementById("pendingJobs").textContent =
+    jobCards.filter(function(job) {
+      return job.status !== "Completed";
+    }).length;
+
+  document.getElementById("completedJobs").textContent =
+    jobCards.filter(function(job) {
+      return job.status === "Completed";
+    }).length;
+}
+
+// START APPLICATION
+
+loadCustomers();
+displayJobs();
+
+</script>
+
+</body>
+</html>
