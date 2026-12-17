@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGarage Manager - Vehicles</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 15px;
+    color: #333;
+}
+
+header {
+    background: #0b2545;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+
+h2, h3 {
+    color: #0b2545;
+}
+
+label {
+    display: block;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+button {
+    background: #1565c0;
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    margin-top: 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete-btn {
+    background: #dc2626;
+    padding: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    background: #0b2545;
+    color: white;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+#message {
+    color: #16803c;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AutoGarage Manager</h1>
+    <p>Vehicle Management System</p>
+</header>
+
+<div class="container">
+
+    <h2>Register New Vehicle</h2>
+
+    <form id="vehicleForm">
+
+        <label>Vehicle Owner</label>
+        <input type="text" id="owner"
+        placeholder="Enter customer name" required>
+
+        <label>Registration Number</label>
+        <input type="text" id="registration"
+        placeholder="e.g. GR 1234-24" required>
+
+        <label>Vehicle Make</label>
+        <input type="text" id="make"
+        placeholder="e.g. Nissan" required>
+
+        <label>Vehicle Model</label>
+        <input type="text" id="model"
+        placeholder="e.g. Altima" required>
+
+        <label>Manufacturing Year</label>
+        <input type="number" id="year"
+        placeholder="e.g. 2020"
+        min="1900" required>
+
+        <label>Vehicle Identification Number (VIN)</label>
+        <input type="text" id="vin"
+        placeholder="Enter 17-character VIN"
+        minlength="17" maxlength="17" required>
+
+        <button type="submit">
+            Register Vehicle
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+</div>
+
+<div class="container">
+
+    <h2>Registered Vehicles</h2>
+
+    <div class="table-wrapper">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Owner</th>
+                    <th>Registration</th>
+                    <th>Make</th>
+                    <th>Model</th>
+                    <th>Year</th>
+                    <th>VIN</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="vehicleList"></tbody>
+
+        </table>
+    </div>
+
+    <p id="totalVehicles">Total Vehicles: 0</p>
+
+</div>
+
+<footer>
+    <p>AutoGarage Manager © 2026</p>
+</footer>
+
+<script>
+
+// STEP 1: Load saved vehicles
+
+let vehicles = JSON.parse(
+    localStorage.getItem("vehicles") || "[]"
+);
+
+// STEP 2: Select HTML elements
+
+const vehicleForm =
+document.getElementById("vehicleForm");
+
+const vehicleList =
+document.getElementById("vehicleList");
+
+const message =
+document.getElementById("message");
+
+// STEP 3: Save vehicles
+
+function saveVehicles() {
+
+    localStorage.setItem(
+        "vehicles",
+        JSON.stringify(vehicles)
+    );
+
+}
+
+// STEP 4: Register a vehicle
+
+vehicleForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const owner =
+    document.getElementById("owner").value.trim();
+
+    const registration =
+    document.getElementById("registration")
+    .value.trim().toUpperCase();
+
+    const make =
+    document.getElementById("make").value.trim();
+
+    const model =
+    document.getElementById("model").value.trim();
+
+    const year =
+    Number(document.getElementById("year").value);
+
+    const vin =
+    document.getElementById("vin").value
+    .trim().toUpperCase();
+
+    // Check VIN length
+
+    if (vin.length !== 17) {
+        message.textContent =
+        "VIN must contain exactly 17 characters.";
+        return;
+    }
+
+    // Check duplicate registration
+
+    const duplicate = vehicles.some(function(vehicle) {
+        return vehicle.registration === registration;
+    });
+
+    if (duplicate) {
+        message.textContent =
+        "This registration number already exists.";
+        return;
+    }
+
+    // Create vehicle object
+
+    const vehicle = {
+        owner: owner,
+        registration: registration,
+        make: make,
+        model: model,
+        year: year,
+        vin: vin
+    };
+
+    // Add vehicle
+
+    vehicles.push(vehicle);
+
+    // Save and display
+
+    saveVehicles();
+    displayVehicles();
+
+    vehicleForm.reset();
+
+    message.textContent =
+    "Vehicle registered successfully!";
+
+});
+
+// STEP 5: Display registered vehicles
+
+function displayVehicles() {
+
+    vehicleList.innerHTML = "";
+
+    vehicles.forEach(function(vehicle, index) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            vehicle.owner,
+            vehicle.registration,
+            vehicle.make,
+            vehicle.model,
+            vehicle.year,
+            vehicle.vin
+        ];
+
+        values.forEach(function(value) {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        });
+
+        // Delete button
+
+        const actionCell = document.createElement("td");
+
+        const deleteButton =
+        document.createElement("button");
+
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-btn";
+
+        deleteButton.addEventListener("click", function() {
+
+            if (confirm("Delete this vehicle?")) {
+
+                vehicles.splice(index, 1);
+
+                saveVehicles();
+                displayVehicles();
+
+                message.textContent =
+                "Vehicle deleted successfully.";
+
+            }
+
+        });
+
+        actionCell.appendChild(deleteButton);
+
+        row.appendChild(actionCell);
+
+        vehicleList.appendChild(row);
+
+    });
+
+    // Count registered vehicles
+
+    document.getElementById("totalVehicles")
+    .textContent = "Total Vehicles: " + vehicles.length;
+
+}
+
+// STEP 6: Display saved vehicles when page opens
+
+displayVehicles();
+
+</script>
+
+</body>
+</html>
