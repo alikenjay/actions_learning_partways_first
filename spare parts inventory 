@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Garage Inventory System</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f1f4f8;
+  padding: 15px;
+}
+
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  box-sizing: border-box;
+}
+
+button {
+  padding: 10px;
+  background: #0878d1;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  margin: 4px 0;
+}
+
+.part {
+  background: #edf5ff;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+
+.low {
+  color: red;
+  font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>AutoGarage Manager</h2>
+<h3>Spare Parts Inventory</h3>
+
+<label>Spare Part Name</label>
+<input type="text" id="partName"
+placeholder="Example: Engine Oil">
+
+<label>Quantity</label>
+<input type="number" id="quantity"
+min="1" placeholder="Enter quantity">
+
+<button onclick="addPart()">
+Add Spare Part
+</button>
+
+</div>
+
+<div class="container">
+
+<h3>Available Spare Parts</h3>
+<div id="inventory"></div>
+
+</div>
+
+<script>
+
+// Load saved inventory
+let parts = JSON.parse(
+localStorage.getItem("garageInventory")
+) || [];
+
+// Save inventory
+function saveInventory() {
+
+  localStorage.setItem(
+    "garageInventory",
+    JSON.stringify(parts)
+  );
+
+}
+
+// Add spare part
+function addPart() {
+
+  let name = document.getElementById("partName").value.trim();
+
+  let quantityInput = document.getElementById("quantity").value;
+  let quantity = Number(quantityInput);
+
+  if (!name || quantityInput === "" ||
+      !Number.isInteger(quantity) || quantity <= 0) {
+
+    alert("Enter a valid part name and quantity.");
+    return;
+  }
+
+  parts.push({
+    name: name,
+    quantity: quantity
+  });
+
+  saveInventory();
+
+  displayInventory();
+
+  document.getElementById("partName").value = "";
+  document.getElementById("quantity").value = "";
+
+  alert("Spare part added successfully!");
+
+}
+
+// Use one spare part
+function usePart(index) {
+
+  if (parts[index].quantity <= 0) {
+    alert("This spare part is out of stock!");
+    return;
+  }
+
+  parts[index].quantity--;
+
+  saveInventory();
+
+  displayInventory();
+
+  alert("One spare part used successfully!");
+
+}
+
+// Add stock
+function addStock(index) {
+
+  let amountInput = document.getElementById("stock" + index).value;
+  let amount = Number(amountInput);
+
+  if (amountInput === "" ||
+      !Number.isInteger(amount) || amount <= 0) {
+
+    alert("Enter a valid quantity.");
+    return;
+  }
+
+  parts[index].quantity += amount;
+
+  saveInventory();
+
+  displayInventory();
+
+  alert("Stock updated successfully!");
+
+}
+
+// Protect displayed text
+function escapeHTML(value) {
+
+  return String(value).replace(/[&<>"']/g, function(char) {
+
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+
+  });
+
+}
+
+// Display inventory
+function displayInventory() {
+
+  let output = "";
+
+  parts.forEach(function(part, index) {
+
+    let warning = part.quantity <= 5
+      ? "<p class='low'>LOW STOCK WARNING!</p>"
+      : "";
+
+    output += `
+      <div class="part">
+
+        <h3>${escapeHTML(part.name)}</h3>
+
+        <p>Available Quantity:
+        ${part.quantity}</p>
+
+        ${warning}
+
+        <button onclick="usePart(${index})">
+          Use One Part
+        </button>
+
+        <input type="number"
+        id="stock${index}"
+        min="1"
+        placeholder="Quantity to add">
+
+        <button onclick="addStock(${index})">
+          Add Stock
+        </button>
+
+      </div>
+    `;
+
+  });
+
+  document.getElementById("inventory").innerHTML =
+    output || "No spare parts registered yet.";
+
+}
+
+// Load inventory when page opens
+displayInventory();
+
+</script>
+
+</body>
+</html>
