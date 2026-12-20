@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AutoGarage Manager</title>
+</head>
+<body>
+
+<h2>AutoGarage Manager</h2>
+<h3>Repair Job Management</h3>
+
+<label>Customer Name:</label>
+<input id="customer"><br><br>
+
+<label>Vehicle:</label>
+<input id="vehicle"><br><br>
+
+<label>Repair Description:</label>
+<input id="repair"><br><br>
+
+<label>Repair Status:</label>
+<select id="status">
+  <option>Pending</option>
+  <option>In Progress</option>
+  <option>Completed</option>
+</select><br><br>
+
+<button onclick="saveJob()">Save Job Card</button>
+
+<h3>All Repair Jobs</h3>
+<div id="jobList"></div>
+
+<script>
+
+let jobs = JSON.parse(
+localStorage.getItem("garageJobs")
+) || [];
+
+// Save job
+function saveJob() {
+
+  let job = {
+    customer: document.getElementById("customer").value,
+    vehicle: document.getElementById("vehicle").value,
+    repair: document.getElementById("repair").value,
+    status: document.getElementById("status").value
+  };
+
+  if (!job.customer || !job.vehicle || !job.repair) {
+    alert("Please complete all fields");
+    return;
+  }
+
+  jobs.push(job);
+
+  localStorage.setItem(
+    "garageJobs",
+    JSON.stringify(jobs)
+  );
+
+  displayJobs();
+
+  document.getElementById("customer").value = "";
+  document.getElementById("vehicle").value = "";
+  document.getElementById("repair").value = "";
+
+  alert("Job card saved!");
+}
+
+// Display jobs
+function displayJobs() {
+
+  let output = "";
+
+  jobs.forEach(function(job, index) {
+
+    output += `
+      <hr>
+      <h4>Job Card ${index + 1}</h4>
+      Customer: ${escapeHTML(job.customer)}<br>
+      Vehicle: ${escapeHTML(job.vehicle)}<br>
+      Repair: ${escapeHTML(job.repair)}<br>
+
+      Status:
+      <select onchange="updateStatus(${index}, this.value)">
+        <option ${job.status === "Pending" ? "selected" : ""}>Pending</option>
+        <option ${job.status === "In Progress" ? "selected" : ""}>In Progress</option>
+        <option ${job.status === "Completed" ? "selected" : ""}>Completed</option>
+      </select>
+    `;
+
+  });
+
+  document.getElementById("jobList").innerHTML =
+    output || "No repair jobs yet.";
+
+}
+
+// Update repair status
+function updateStatus(index, newStatus) {
+
+  jobs[index].status = newStatus;
+
+  localStorage.setItem(
+    "garageJobs",
+    JSON.stringify(jobs)
+  );
+
+  displayJobs();
+
+  alert("Repair status updated!");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+// Load saved jobs
+displayJobs();
+
+</script>
+
+</body>
+</html>
