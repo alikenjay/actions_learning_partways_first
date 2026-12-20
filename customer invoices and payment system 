@@ -2,18 +2,20 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>AutoGarage Invoice System</title>
+<title>Garage Professional Invoice</title>
 
 <style>
 body {
   font-family: Arial;
-  background: #f1f4f8;
+  background: #edf1f5;
   padding: 20px;
 }
 
 .container {
   background: white;
   padding: 20px;
+  max-width: 600px;
+  margin: auto;
   border-radius: 10px;
 }
 
@@ -25,41 +27,77 @@ input, select {
 }
 
 button {
+  padding: 12px;
   background: #0878d1;
   color: white;
-  padding: 12px;
   border: none;
   border-radius: 5px;
   width: 100%;
+  margin-top: 10px;
 }
 
 .invoice {
-  background: #eef5ff;
-  padding: 15px;
-  margin-top: 15px;
-  border-radius: 8px;
+  background: white;
+  padding: 20px;
+  border: 1px solid #ccc;
+  margin-top: 20px;
+}
+
+.invoice h2 {
+  text-align: center;
+  color: #12345a;
+}
+
+.line {
+  border-top: 1px solid #ccc;
+  margin: 15px 0;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #invoice, #invoice * {
+    visibility: visible;
+  }
+
+  #invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 90%;
+    border: none;
+  }
+
+  .no-print {
+    display: none;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="container no-print">
 
 <h2>AutoGarage Manager</h2>
-<h3>Customer Invoice</h3>
+<h3>Create Professional Invoice</h3>
 
 <label>Customer Name</label>
-<input id="customer" placeholder="Enter customer name">
+<input id="customer">
 
 <label>Vehicle</label>
-<input id="vehicle" placeholder="Enter vehicle">
+<input id="vehicle">
 
-<label>Spare Parts Cost (GH₵)</label>
-<input type="number" id="parts" value="0" min="0">
+<label>Registration Number</label>
+<input id="registration">
 
-<label>Labour Cost (GH₵)</label>
-<input type="number" id="labour" value="0" min="0">
+<label>Spare Parts Cost</label>
+<input type="number" id="parts" min="0" value="0">
+
+<label>Labour Cost</label>
+<input type="number" id="labour" min="0" value="0">
 
 <label>Payment Status</label>
 <select id="payment">
@@ -68,124 +106,124 @@ button {
 </select>
 
 <button onclick="createInvoice()">
-Create Invoice
+Generate Invoice
 </button>
 
-<h3>Invoice Result</h3>
-<div id="result"></div>
+</div>
 
-<h3>Saved Invoices</h3>
-<div id="invoiceList"></div>
+<div id="invoice" class="invoice" style="display:none">
 
+<h2>AUTOGARAGE MANAGER</h2>
+<p style="text-align:center">
+Automotive Repair & Maintenance
+</p>
+
+<div class="line"></div>
+
+<h3>INVOICE</h3>
+
+<p id="invoiceNumber"></p>
+<p id="invoiceDate"></p>
+
+<div class="line"></div>
+
+<p id="customerDetails"></p>
+<p id="vehicleDetails"></p>
+<p id="registrationDetails"></p>
+
+<div class="line"></div>
+
+<p id="partsDetails"></p>
+<p id="labourDetails"></p>
+
+<div class="line"></div>
+
+<h2 id="total"></h2>
+
+<h3 id="paymentDetails"></h3>
+
+<p>Thank you for choosing our garage!</p>
+
+</div>
+
+<div class="container no-print">
+<button onclick="window.print()">
+Print / Save Invoice as PDF
+</button>
 </div>
 
 <script>
 
-// Load saved invoices
-let invoices = JSON.parse(
-localStorage.getItem("garageInvoices")
-) || [];
-
-// Create invoice
 function createInvoice() {
 
-  let customer = document.getElementById("customer").value.trim();
-  let vehicle = document.getElementById("vehicle").value.trim();
+let customer = document.getElementById("customer").value.trim();
+let vehicle = document.getElementById("vehicle").value.trim();
+let registration = document.getElementById("registration").value.trim();
 
-  let parts = Number(document.getElementById("parts").value);
-  let labour = Number(document.getElementById("labour").value);
+let partsInput = document.getElementById("parts").value;
+let labourInput = document.getElementById("labour").value;
 
-  let payment = document.getElementById("payment").value;
+let parts = Number(partsInput);
+let labour = Number(labourInput);
 
-  if (!customer || !vehicle ||
-      document.getElementById("parts").value === "" ||
-      document.getElementById("labour").value === "" ||
-      !Number.isFinite(parts) ||
-      !Number.isFinite(labour) ||
-      parts < 0 || labour < 0) {
+let payment = document.getElementById("payment").value;
 
-    alert("Please enter valid invoice details.");
-    return;
-  }
+if (!customer || !vehicle || !registration ||
+    partsInput === "" || labourInput === "" ||
+    !Number.isFinite(parts) || !Number.isFinite(labour) ||
+    parts < 0 || labour < 0) {
 
-  let total = parts + labour;
-
-  let invoice = {
-    customer: customer,
-    vehicle: vehicle,
-    parts: parts,
-    labour: labour,
-    total: total,
-    payment: payment,
-    date: new Date().toLocaleDateString()
-  };
-
-  invoices.push(invoice);
-
-  localStorage.setItem(
-    "garageInvoices",
-    JSON.stringify(invoices)
-  );
-
-  document.getElementById("result").innerHTML =
-    "<div class='invoice'>" +
-    "<h3>GARAGE INVOICE</h3>" +
-    "Customer: " + escapeHTML(customer) + "<br>" +
-    "Vehicle: " + escapeHTML(vehicle) + "<br>" +
-    "Spare Parts: GH₵" + parts.toFixed(2) + "<br>" +
-    "Labour: GH₵" + labour.toFixed(2) + "<hr>" +
-    "<h3>Total: GH₵" + total.toFixed(2) + "</h3>" +
-    "Payment: " + payment +
-    "</div>";
-
-  displayInvoices();
-
-  alert("Invoice saved successfully!");
-
-  document.getElementById("customer").value = "";
-  document.getElementById("vehicle").value = "";
-  document.getElementById("parts").value = "0";
-  document.getElementById("labour").value = "0";
-  document.getElementById("payment").value = "Unpaid";
-}
-
-// Display saved invoices
-function displayInvoices() {
-
-  let output = "";
-
-  invoices.forEach(function(invoice, index) {
-
-    output +=
-      "<div class='invoice'>" +
-      "<b>Invoice " + (index + 1) + "</b><br>" +
-      "Customer: " + escapeHTML(invoice.customer) + "<br>" +
-      "Vehicle: " + escapeHTML(invoice.vehicle) + "<br>" +
-      "Total: GH₵" + invoice.total.toFixed(2) + "<br>" +
-      "Payment: " + escapeHTML(invoice.payment) +
-      "</div>";
-
-  });
-
-  document.getElementById("invoiceList").innerHTML =
-    output || "No invoices saved yet.";
+alert("Please enter valid invoice details.");
+return;
 
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, function(char) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[char];
-  });
+let total = parts + labour;
+
+let invoiceNo = "AG-" + Date.now();
+
+function safe(value) {
+return value.replace(/[&<>"']/g, function(char) {
+return {
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;"
+}[char];
+});
 }
 
-// Show saved invoices
-displayInvoices();
+document.getElementById("invoice").style.display = "block";
+
+document.getElementById("invoiceNumber").innerHTML =
+"Invoice Number: " + invoiceNo;
+
+document.getElementById("invoiceDate").innerHTML =
+"Date: " + new Date().toLocaleDateString();
+
+document.getElementById("customerDetails").innerHTML =
+"Customer: " + safe(customer);
+
+document.getElementById("vehicleDetails").innerHTML =
+"Vehicle: " + safe(vehicle);
+
+document.getElementById("registrationDetails").innerHTML =
+"Registration: " + safe(registration);
+
+document.getElementById("partsDetails").innerHTML =
+"Spare Parts: GH₵" + parts.toFixed(2);
+
+document.getElementById("labourDetails").innerHTML =
+"Labour: GH₵" + labour.toFixed(2);
+
+document.getElementById("total").innerHTML =
+"TOTAL: GH₵" + total.toFixed(2);
+
+document.getElementById("paymentDetails").innerHTML =
+"Payment Status: " + payment;
+
+}
 
 </script>
 
