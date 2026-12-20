@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+    <title>AutoGarage Manager</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f1f5f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #12345a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            margin-top: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 8px;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 25px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #12345a;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background-color: white;
+            margin: 10px auto;
+            padding: 15px;
+            max-width: 300px;
+            border-radius: 8px;
+        }
+
+        button {
+            background-color: #16a34a;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        footer {
+            background-color: #12345a;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>AutoGarage Manager</h1>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">Services</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <h2>Professional Automotive Workshop</h2>
+
+        <p>
+            We provide professional vehicle
+            maintenance and repair services.
+        </p>
+
+        <h3>Our Services</h3>
+
+        <ul>
+            <li>Engine Diagnostics</li>
+            <li>Vehicle Servicing</li>
+            <li>Brake Repairs</li>
+            <li>Air Conditioning</li>
+            <li>Electrical Repairs</li>
+        </ul>
+
+        <button>Book a Service</button>
+
+    </main>
+
+    <footer>
+        <p>AutoGarage Manager © 2026</p>
+    </footer>
+
+</body>
+</html>
