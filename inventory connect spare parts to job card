@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AutoGarage Manager</title>
+<style>
+body {
+  font-family: Arial;
+  background: #f1f4f8;
+  padding: 15px;
+}
+.container {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  box-sizing: border-box;
+}
+button {
+  background: #0878d1;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>AutoGarage Manager</h2>
+<h3>Repair Parts Management</h3>
+
+<label>Customer Name</label>
+<input id="customer">
+
+<label>Vehicle</label>
+<input id="vehicle">
+
+<label>Spare Part</label>
+<select id="part"></select>
+
+<label>Quantity Used</label>
+<input type="number" id="used" min="1">
+
+<label>Price Per Part (GH₵)</label>
+<input type="number" id="price" min="0" step="0.01">
+
+<button onclick="saveRepair()">
+Save Repair
+</button>
+</div>
+
+<div class="container">
+<h3>Inventory</h3>
+<div id="inventory"></div>
+</div>
+
+<div class="container">
+<h3>Repair Records</h3>
+<div id="records"></div>
+</div>
+
+<script>
+
+// Load inventory
+let inventory = JSON.parse(
+localStorage.getItem("garageInventory")
+) || [];
+
+// Load repair records
+let repairs = JSON.parse(
+localStorage.getItem("garageRepairs")
+) || [];
+
+// Display available spare parts
+function showInventory() {
+
+  let options = "";
+  let output = "";
+
+  inventory.forEach(function(part, index) {
+
+    options += `
+      <option value="${index}">
+        ${escapeHTML(part.name)}
+        (${part.quantity} available)
+      </option>
+    `;
+
+    output += `
+      <p>
+        ${escapeHTML(part.name)}:
+        ${part.quantity} available
+      </p>
+    `;
+
+  });
+
+  document.getElementById("part").innerHTML = options;
+  document.getElementById("inventory").innerHTML =
+    output || "No spare parts available.";
+
+}
+
+// Save repair
+function saveRepair() {
+
+  let customer = document.getElementById("customer").value.trim();
+  let vehicle = document.getElementById("vehicle").value.trim();
+
+  let index = document.getElementById("part").value;
+  let usedInput = document.getElementById("used").value;
+  let priceInput = document.getElementById("price").value;
+
+  let used = Number(usedInput);
+  let price = Number(priceInput);
+
+  if (!customer || !vehicle || inventory.length === 0 ||
+      usedInput === "" || priceInput === "" ||
+      !Number.isInteger(used) || used <= 0 ||
+      !Number.isFinite(price) || price < 0) {
+
+    alert("Please enter valid repair information.");
+    return;
+  }
+
+  let part = inventory[index];
+
+  if (!part || used > part.quantity) {
+    alert("Not enough spare parts in stock!");
+    return;
+  }
+
+  // Calculate total cost
+  let total = used * price;
+
+  // Reduce inventory
+  part.quantity -= used;
+
+  // Create repair record
+  let repair = {
+    customer: customer,
+    vehicle: vehicle,
+    part: part.name,
+    quantity: used,
+    total: total,
+    date: new Date().toLocaleDateString()
+  };
+
+  repairs.push(repair);
+
+  // Save everything
+  localStorage.setItem(
+    "garageInventory",
+    JSON.stringify(inventory)
+  );
+
+  localStorage.setItem(
+    "garageRepairs",
+    JSON.stringify(repairs)
+  );
+
+  alert("Repair saved and stock updated!");
+
+  displayRepairs();
+  showInventory();
+
+}
+
+// Display repair records
+function displayRepairs() {
+
+  let output = "";
+
+  repairs.forEach(function(repair) {
+
+    output += `
+      <hr>
+      Customer: ${escapeHTML(repair.customer)}<br>
+      Vehicle: ${escapeHTML(repair.vehicle)}<br>
+      Part Used: ${escapeHTML(repair.part)}<br>
+      Quantity: ${repair.quantity}<br>
+      Total: GH₵${repair.total.toFixed(2)}<br>
+      Date: ${escapeHTML(repair.date)}
+    `;
+
+  });
+
+  document.getElementById("records").innerHTML =
+    output || "No repair records yet.";
+
+}
+
+// Protect displayed text
+function escapeHTML(value) {
+
+  return String(value).replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+
+}
+
+// Load records
+showInventory();
+displayRepairs();
+
+</script>
+
+</body>
+</html>
