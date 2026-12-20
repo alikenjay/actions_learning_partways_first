@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AutoGarage Invoice System</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f1f4f8;
+  padding: 20px;
+}
+
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  box-sizing: border-box;
+}
+
+button {
+  background: #0878d1;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  width: 100%;
+}
+
+.invoice {
+  background: #eef5ff;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>AutoGarage Manager</h2>
+<h3>Customer Invoice</h3>
+
+<label>Customer Name</label>
+<input id="customer" placeholder="Enter customer name">
+
+<label>Vehicle</label>
+<input id="vehicle" placeholder="Enter vehicle">
+
+<label>Spare Parts Cost (GH₵)</label>
+<input type="number" id="parts" value="0" min="0">
+
+<label>Labour Cost (GH₵)</label>
+<input type="number" id="labour" value="0" min="0">
+
+<label>Payment Status</label>
+<select id="payment">
+<option>Unpaid</option>
+<option>Paid</option>
+</select>
+
+<button onclick="createInvoice()">
+Create Invoice
+</button>
+
+<h3>Invoice Result</h3>
+<div id="result"></div>
+
+<h3>Saved Invoices</h3>
+<div id="invoiceList"></div>
+
+</div>
+
+<script>
+
+// Load saved invoices
+let invoices = JSON.parse(
+localStorage.getItem("garageInvoices")
+) || [];
+
+// Create invoice
+function createInvoice() {
+
+  let customer = document.getElementById("customer").value.trim();
+  let vehicle = document.getElementById("vehicle").value.trim();
+
+  let parts = Number(document.getElementById("parts").value);
+  let labour = Number(document.getElementById("labour").value);
+
+  let payment = document.getElementById("payment").value;
+
+  if (!customer || !vehicle ||
+      document.getElementById("parts").value === "" ||
+      document.getElementById("labour").value === "" ||
+      !Number.isFinite(parts) ||
+      !Number.isFinite(labour) ||
+      parts < 0 || labour < 0) {
+
+    alert("Please enter valid invoice details.");
+    return;
+  }
+
+  let total = parts + labour;
+
+  let invoice = {
+    customer: customer,
+    vehicle: vehicle,
+    parts: parts,
+    labour: labour,
+    total: total,
+    payment: payment,
+    date: new Date().toLocaleDateString()
+  };
+
+  invoices.push(invoice);
+
+  localStorage.setItem(
+    "garageInvoices",
+    JSON.stringify(invoices)
+  );
+
+  document.getElementById("result").innerHTML =
+    "<div class='invoice'>" +
+    "<h3>GARAGE INVOICE</h3>" +
+    "Customer: " + escapeHTML(customer) + "<br>" +
+    "Vehicle: " + escapeHTML(vehicle) + "<br>" +
+    "Spare Parts: GH₵" + parts.toFixed(2) + "<br>" +
+    "Labour: GH₵" + labour.toFixed(2) + "<hr>" +
+    "<h3>Total: GH₵" + total.toFixed(2) + "</h3>" +
+    "Payment: " + payment +
+    "</div>";
+
+  displayInvoices();
+
+  alert("Invoice saved successfully!");
+
+  document.getElementById("customer").value = "";
+  document.getElementById("vehicle").value = "";
+  document.getElementById("parts").value = "0";
+  document.getElementById("labour").value = "0";
+  document.getElementById("payment").value = "Unpaid";
+}
+
+// Display saved invoices
+function displayInvoices() {
+
+  let output = "";
+
+  invoices.forEach(function(invoice, index) {
+
+    output +=
+      "<div class='invoice'>" +
+      "<b>Invoice " + (index + 1) + "</b><br>" +
+      "Customer: " + escapeHTML(invoice.customer) + "<br>" +
+      "Vehicle: " + escapeHTML(invoice.vehicle) + "<br>" +
+      "Total: GH₵" + invoice.total.toFixed(2) + "<br>" +
+      "Payment: " + escapeHTML(invoice.payment) +
+      "</div>";
+
+  });
+
+  document.getElementById("invoiceList").innerHTML =
+    output || "No invoices saved yet.";
+
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+// Show saved invoices
+displayInvoices();
+
+</script>
+
+</body>
+</html>
