@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AutoGarage Manager</title>
+</head>
+<body>
+
+<h2>AutoGarage Manager</h2>
+<h3>Save Repair Job Cards</h3>
+
+<label>Customer Name:</label>
+<input type="text" id="customer"><br><br>
+
+<label>Vehicle:</label>
+<input type="text" id="vehicle"><br><br>
+
+<label>Repair Description:</label>
+<input type="text" id="repair"><br><br>
+
+<label>Arrival Date and Time:</label>
+<input type="datetime-local" id="arrival"><br><br>
+
+<label>Completion Date and Time:</label>
+<input type="datetime-local" id="completion"><br><br>
+
+<button onclick="saveJob()">Save Job Card</button>
+
+<h3>Saved Job Cards</h3>
+<div id="jobList"></div>
+
+<script>
+
+// Load saved jobs
+let jobs = JSON.parse(
+  localStorage.getItem("garageJobs")
+) || [];
+
+// Save a new job
+function saveJob() {
+
+  let customer = document.getElementById("customer").value;
+  let vehicle = document.getElementById("vehicle").value;
+  let repair = document.getElementById("repair").value;
+  let arrival = document.getElementById("arrival").value;
+  let completion = document.getElementById("completion").value;
+
+  if (!customer || !vehicle || !repair ||
+      !arrival || !completion) {
+    alert("Please fill in all fields");
+    return;
+  }
+
+  let start = new Date(arrival);
+  let end = new Date(completion);
+
+  if (end < start) {
+    alert("Completion must be after arrival");
+    return;
+  }
+
+  let job = {
+    customer: customer,
+    vehicle: vehicle,
+    repair: repair,
+    arrival: arrival,
+    completion: completion
+  };
+
+  jobs.push(job);
+
+  // Store jobs permanently in this browser
+  localStorage.setItem(
+    "garageJobs",
+    JSON.stringify(jobs)
+  );
+
+  alert("Job Card Saved Successfully!");
+
+  displayJobs();
+
+  // Clear form
+  document.getElementById("customer").value = "";
+  document.getElementById("vehicle").value = "";
+  document.getElementById("repair").value = "";
+  document.getElementById("arrival").value = "";
+  document.getElementById("completion").value = "";
+}
+
+// Display saved jobs
+function displayJobs() {
+
+  let output = "";
+
+  jobs.forEach(function(job, index) {
+
+    output += `
+      <hr>
+      <h4>Job Card ${index + 1}</h4>
+      Customer: ${escapeHTML(job.customer)}<br>
+      Vehicle: ${escapeHTML(job.vehicle)}<br>
+      Repair: ${escapeHTML(job.repair)}<br>
+      Arrival: ${escapeHTML(job.arrival)}<br>
+      Completion: ${escapeHTML(job.completion)}<br>
+    `;
+
+  });
+
+  document.getElementById("jobList").innerHTML =
+    output || "No saved job cards yet.";
+
+}
+
+// Protect displayed text
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+// Show previously saved jobs when page opens
+displayJobs();
+
+</script>
+
+</body>
+</html>
