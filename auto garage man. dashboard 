@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AutoGarage Dashboard</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f1f4f8;
+  padding: 20px;
+}
+
+h1 {
+  color: #12345a;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 2px 8px #ccc;
+}
+
+.number {
+  font-size: 30px;
+  color: #0878d1;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>AutoGarage Manager</h1>
+<h3>Workshop Dashboard</h3>
+
+<div class="dashboard">
+
+<div class="card">
+<h3>Customers</h3>
+<div class="number" id="customers">0</div>
+</div>
+
+<div class="card">
+<h3>Vehicles</h3>
+<div class="number" id="vehicles">0</div>
+</div>
+
+<div class="card">
+<h3>Repair Jobs</h3>
+<div class="number" id="jobs">0</div>
+</div>
+
+<div class="card">
+<h3>Completed Repairs</h3>
+<div class="number" id="completed">0</div>
+</div>
+
+</div>
+
+<script>
+
+// Read saved records
+let jobs = JSON.parse(
+localStorage.getItem("garageJobs")
+) || [];
+
+let customers = JSON.parse(
+localStorage.getItem("customers")
+) || [];
+
+let vehicles = JSON.parse(
+localStorage.getItem("vehicles")
+) || [];
+
+// Count records
+document.getElementById("customers").innerText =
+customers.length;
+
+document.getElementById("vehicles").innerText =
+vehicles.length;
+
+document.getElementById("jobs").innerText =
+jobs.length;
+
+let completed = jobs.filter(
+job => job.status === "Completed"
+);
+
+document.getElementById("completed").innerText =
+completed.length;
+
+</script>
+
+</body>
+</html>
