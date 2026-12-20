@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garage Financial Reports</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  padding: 15px;
+}
+
+h1 {
+  color: #12345a;
+  text-align: center;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px #ccc;
+}
+
+.card h3 {
+  font-size: 14px;
+}
+
+.card p {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.income { color: green; }
+.expense { color: red; }
+.balance { color: blue; }
+
+li {
+  background: white;
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 6px;
+  list-style: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Garage Financial Reports</h1>
+
+<label>Select Report Period:</label>
+
+<select id="period" onchange="showReport()">
+  <option value="today">Today</option>
+  <option value="week">This Week</option>
+  <option value="month">This Month</option>
+  <option value="all">All Time</option>
+</select>
+
+<div class="cards">
+
+  <div class="card">
+    <h3>Total Income</h3>
+    <p class="income" id="income">GH₵0.00</p>
+  </div>
+
+  <div class="card">
+    <h3>Total Expenses</h3>
+    <p class="expense" id="expenses">GH₵0.00</p>
+  </div>
+
+  <div class="card">
+    <h3>Net Balance</h3>
+    <p class="balance" id="balance">GH₵0.00</p>
+  </div>
+
+  <div class="card">
+    <h3>Transactions</h3>
+    <p id="count">0</p>
+  </div>
+
+</div>
+
+<h2>Transaction History</h2>
+<ul id="history"></ul>
+
+<script>
+
+// Load Lesson 20 transactions
+let transactions = JSON.parse(
+  localStorage.getItem("garageFinance")
+) || [];
+
+function showReport() {
+
+  const period = document.getElementById("period").value;
+
+  const now = new Date();
+
+  // Start of today
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+
+  // End of today
+  const end = new Date(now);
+  end.setHours(23, 59, 59, 999);
+
+  if (period === "week") {
+    // Monday is the first day of the week
+    const day = start.getDay();
+    const difference = (day + 6) % 7;
+
+    start.setDate(start.getDate() - difference);
+  }
+
+  if (period === "month") {
+    start.setDate(1);
+  }
+
+  let filtered = transactions.filter(t => {
+    const date = new Date(t.date);
+
+    if (Number.isNaN(date.getTime())) return false;
+
+    if (period === "all") return true;
+
+    return date >= start && date <= end;
+  });
+
+  let income = 0;
+  let expenses = 0;
+
+  filtered.forEach(t => {
+    const amount = Number(t.amount);
+
+    if (!Number.isFinite(amount)) return;
+
+    if (t.type === "income") {
+      income += amount;
+    } else if (t.type === "expense") {
+      expenses += amount;
+    }
+  });
+
+  let balance = income - expenses;
+
+  document.getElementById("income").textContent =
+    "GH₵" + income.toFixed(2);
+
+  document.getElementById("expenses").textContent =
+    "GH₵" + expenses.toFixed(2);
+
+  document.getElementById("balance").textContent =
+    "GH₵" + balance.toFixed(2);
+
+  document.getElementById("count").textContent =
+    filtered.length;
+
+  let history = document.getElementById("history");
+  history.innerHTML = "";
+
+  if (filtered.length === 0) {
+    history.innerHTML = "<li>No transactions found.</li>";
+  }
+
+  filtered.forEach(t => {
+    const li = document.createElement("li");
+
+    li.textContent =
+      t.description + " - " +
+      t.type + " - GH₵" +
+      Number(t.amount).toFixed(2) + " - " +
+      new Date(t.date).toLocaleDateString();
+
+    history.appendChild(li);
+  });
+}
+
+// Display report when the page opens
+showReport();
+
+</script>
+
+</body>
+</html>
