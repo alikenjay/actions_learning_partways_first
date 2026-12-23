@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AutoGarage Financial Dashboard</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  padding: 15px;
+  margin: 0;
+}
+
+h1 {
+  color: #12345a;
+  text-align: center;
+}
+
+h2 {
+  color: #12345a;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px #ddd;
+}
+
+.card h3 {
+  font-size: 14px;
+  color: #555;
+}
+
+.amount {
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.income {
+  color: green;
+}
+
+.expense {
+  color: red;
+}
+
+.balance {
+  color: blue;
+}
+
+.chart {
+  background: white;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 10px;
+}
+
+.bar-row {
+  margin: 20px 0;
+}
+
+.bar-background {
+  background: #e5e7eb;
+  height: 25px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 25px;
+  width: 0%;
+  transition: width 0.5s;
+}
+
+.income-bar {
+  background: green;
+}
+
+.expense-bar {
+  background: #e53935;
+}
+
+button {
+  padding: 12px;
+  background: #12345a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>AutoGarage Manager</h1>
+<h2>Business Performance Dashboard</h2>
+
+<div class="dashboard">
+
+  <div class="card">
+    <h3>Total Income</h3>
+    <div class="amount income" id="income">
+      GH₵0.00
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Total Expenses</h3>
+    <div class="amount expense" id="expenses">
+      GH₵0.00
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Net Balance</h3>
+    <div class="amount balance" id="balance">
+      GH₵0.00
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Total Transactions</h3>
+    <div class="amount" id="count">0</div>
+  </div>
+
+</div>
+
+<div class="chart">
+
+  <h2>Income vs Expenses</h2>
+
+  <div class="bar-row">
+    <p>Income</p>
+
+    <div class="bar-background">
+      <div class="bar income-bar" id="incomeBar"></div>
+    </div>
+
+    <p id="incomePercent">0%</p>
+  </div>
+
+  <div class="bar-row">
+    <p>Expenses</p>
+
+    <div class="bar-background">
+      <div class="bar expense-bar" id="expenseBar"></div>
+    </div>
+
+    <p id="expensePercent">0%</p>
+  </div>
+
+</div>
+
+<button onclick="loadDashboard()">
+Refresh Dashboard
+</button>
+
+<script>
+
+function loadDashboard() {
+
+  // Read transactions from Lesson 20
+  let transactions = JSON.parse(
+    localStorage.getItem("garageFinance")
+  ) || [];
+
+  let income = 0;
+  let expenses = 0;
+
+  transactions.forEach(transaction => {
+
+    let amount = Number(transaction.amount);
+
+    if (!Number.isFinite(amount)) return;
+
+    if (transaction.type === "income") {
+      income += amount;
+    }
+
+    if (transaction.type === "expense") {
+      expenses += amount;
+    }
+
+  });
+
+  let balance = income - expenses;
+
+  // Display financial figures
+  document.getElementById("income").textContent =
+    "GH₵" + income.toFixed(2);
+
+  document.getElementById("expenses").textContent =
+    "GH₵" + expenses.toFixed(2);
+
+  document.getElementById("balance").textContent =
+    "GH₵" + balance.toFixed(2);
+
+  document.getElementById("count").textContent =
+    transactions.length;
+
+  // Calculate chart percentages
+  let highest = Math.max(income, expenses, 1);
+
+  let incomeWidth = (income / highest) * 100;
+  let expenseWidth = (expenses / highest) * 100;
+
+  document.getElementById("incomeBar").style.width =
+    incomeWidth + "%";
+
+  document.getElementById("expenseBar").style.width =
+    expenseWidth + "%";
+
+  document.getElementById("incomePercent").textContent =
+    incomeWidth.toFixed(1) + "% of scale";
+
+  document.getElementById("expensePercent").textContent =
+    expenseWidth.toFixed(1) + "% of scale";
+
+}
+
+// Load dashboard when page opens
+loadDashboard();
+
+</script>
+
+</body>
+</html>
