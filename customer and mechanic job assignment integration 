@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Integrated Garage Job Assignment</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  padding: 15px;
+}
+
+h1, h2 {
+  color: #12345a;
+}
+
+.section {
+  background: white;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px #ddd;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  box-sizing: border-box;
+}
+
+button {
+  background: #12345a;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.job {
+  background: #f8fafc;
+  padding: 12px;
+  margin: 10px 0;
+  border-left: 4px solid #12345a;
+  border-radius: 5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>AutoGarage Manager</h1>
+<h2>Customer and Mechanic Job Assignment</h2>
+
+<div class="section">
+
+<h3>Register Customer</h3>
+
+<input id="customerName" placeholder="Customer name">
+<input id="customerPhone" placeholder="Phone number">
+
+<button onclick="addCustomer()">
+Register Customer
+</button>
+
+</div>
+
+<div class="section">
+
+<h3>Register Vehicle</h3>
+
+<select id="vehicleCustomer"></select>
+
+<input id="vehicleMake" placeholder="Vehicle make">
+<input id="vehicleModel" placeholder="Vehicle model">
+<input id="vehiclePlate" placeholder="Registration number">
+
+<button onclick="addVehicle()">
+Register Vehicle
+</button>
+
+</div>
+
+<div class="section">
+
+<h3>Create Repair Job</h3>
+
+<label>Select Customer</label>
+<select id="jobCustomer" onchange="updateVehicles()"></select>
+
+<label>Select Vehicle</label>
+<select id="jobVehicle"></select>
+
+<label>Repair Description</label>
+<textarea id="description"
+placeholder="Describe the repair problem"></textarea>
+
+<label>Assign Mechanic</label>
+<select id="jobMechanic"></select>
+
+<button onclick="createJob()">
+Create Repair Job
+</button>
+
+</div>
+
+<div class="section">
+
+<h2>Repair Job Records</h2>
+<div id="jobList"></div>
+
+</div>
+
+<script>
+
+// Load existing staff from Lesson 23
+let staff = JSON.parse(
+  localStorage.getItem("garageStaff")
+) || [];
+
+let customers = JSON.parse(
+  localStorage.getItem("integratedCustomers")
+) || [];
+
+let vehicles = JSON.parse(
+  localStorage.getItem("integratedVehicles")
+) || [];
+
+let repairJobs = JSON.parse(
+  localStorage.getItem("integratedRepairJobs")
+) || [];
+
+// Save records
+function saveRecords() {
+
+  localStorage.setItem(
+    "integratedCustomers",
+    JSON.stringify(customers)
+  );
+
+  localStorage.setItem(
+    "integratedVehicles",
+    JSON.stringify(vehicles)
+  );
+
+  localStorage.setItem(
+    "integratedRepairJobs",
+    JSON.stringify(repairJobs)
+  );
+
+}
+
+// Register customer
+function addCustomer() {
+
+  const name = document.getElementById(
+    "customerName"
+  ).value.trim();
+
+  const phone = document.getElementById(
+    "customerPhone"
+  ).value.trim();
+
+  if (!name || !phone) {
+    alert("Enter customer name and phone number.");
+    return;
+  }
+
+  customers.push({
+    id: Date.now().toString(),
+    name,
+    phone
+  });
+
+  saveRecords();
+
+  document.getElementById("customerName").value = "";
+  document.getElementById("customerPhone").value = "";
+
+  updateCustomerOptions();
+
+  alert("Customer registered successfully!");
+
+}
+
+// Register vehicle
+function addVehicle() {
+
+  const customerId = document.getElementById(
+    "vehicleCustomer"
+  ).value;
+
+  const make = document.getElementById(
+    "vehicleMake"
+  ).value.trim();
+
+  const model = document.getElementById(
+    "vehicleModel"
+  ).value.trim();
+
+  const plate = document.getElementById(
+    "vehiclePlate"
+  ).value.trim();
+
+  if (!customerId || !make || !model || !plate) {
+    alert("Complete all vehicle details.");
+    return;
+  }
+
+  vehicles.push({
+    id: Date.now().toString(),
+    customerId,
+    make,
+    model,
+    plate
+  });
+
+  saveRecords();
+
+  document.getElementById("vehicleMake").value = "";
+  document.getElementById("vehicleModel").value = "";
+  document.getElementById("vehiclePlate").value = "";
+
+  updateVehicles();
+
+  alert("Vehicle registered successfully!");
+
+}
+
+// Customer dropdown
+function updateCustomerOptions() {
+
+  const selects = [
+    document.getElementById("vehicleCustomer"),
+    document.getElementById("jobCustomer")
+  ];
+
+  selects.forEach(select => {
+
+    const previous = select.value;
+
+    select.innerHTML = "";
+
+    customers.forEach(customer => {
+
+      const option = document.createElement("option");
+
+      option.value = customer.id;
+      option.textContent = customer.name;
+
+      select.appendChild(option);
+
+    });
+
+    if (customers.some(c => c.id === previous)) {
+      select.value = previous;
+    }
+
+  });
+
+  updateVehicles();
+
+}
+
+// Show vehicles belonging to selected customer
+function updateVehicles() {
+
+  const customerId = document.getElementById(
+    "jobCustomer"
+  ).value;
+
+  const select = document.getElementById("jobVehicle");
+
+  select.innerHTML = "";
+
+  vehicles
+    .filter(vehicle => vehicle.customerId === customerId)
+    .forEach(vehicle => {
+
+      const option = document.createElement("option");
+
+      option.value = vehicle.id;
+
+      option.textContent =
+        vehicle.make + " " +
+        vehicle.model + " (" +
+        vehicle.plate + ")";
+
+      select.appendChild(option);
+
+    });
+
+}
+
+// Show mechanics
+function updateMechanics() {
+
+  const select = document.getElementById("jobMechanic");
+
+  select.innerHTML = "";
+
+  const mechanics = staff.filter(employee =>
+    ["Mechanic", "Senior Mechanic",
+     "Electrician", "Auto Technician"].includes(
+       employee.position
+     )
+  );
+
+  mechanics.forEach(employee => {
+
+    const option = document.createElement("option");
+
+    option.value = employee.id;
+    option.textContent = employee.name;
+
+    select.appendChild(option);
+
+  });
+
+}
+
+// Create repair job
+function createJob() {
+
+  const customerId = document.getElementById(
+    "jobCustomer"
+  ).value;
+
+  const vehicleId = document.getElementById(
+    "jobVehicle"
+  ).value;
+
+  const mechanicId = document.getElementById(
+    "jobMechanic"
+  ).value;
+
+  const description = document.getElementById(
+    "description"
+  ).value.trim();
+
+  const customer = customers.find(
+    c => c.id === customerId
+  );
+
+  const vehicle = vehicles.find(
+    v => v.id === vehicleId &&
+         v.customerId === customerId
+  );
+
+  const mechanic = staff.find(
+    s => s.id === mechanicId
+  );
+
+  if (!customer || !vehicle || !mechanic || !description) {
+    alert("Please complete all job details and ensure a mechanic and vehicle are registered.");
+    return;
+  }
+
+  repairJobs.push({
+
+    id: Date.now().toString(),
+
+    customerId: customer.id,
+    customerName: customer.name,
+
+    vehicleId: vehicle.id,
+    vehicleName: vehicle.make + " " + vehicle.model,
+    registration: vehicle.plate,
+
+    mechanicId: mechanic.id,
+    mechanicName: mechanic.name,
+
+    description,
+
+    status: "Pending",
+
+    date: new Date().toISOString()
+
+  });
+
+  saveRecords();
+
+  document.getElementById("description").value = "";
+
+  displayJobs();
+
+  alert("Repair job assigned successfully!");
+
+}
+
+// Update repair status
+function updateStatus(jobId, status) {
+
+  const job = repairJobs.find(
+    j => j.id === jobId
+  );
+
+  if (!job) return;
+
+  job.status = status;
+
+  saveRecords();
+
+  displayJobs();
+
+}
+
+// Display jobs
+function displayJobs() {
+
+  const list = document.getElementById("jobList");
+
+  list.innerHTML = "";
+
+  if (repairJobs.length === 0) {
+    list.textContent = "No repair jobs registered yet.";
+    return;
+  }
+
+  repairJobs.forEach(job => {
+
+    const card = document.createElement("div");
+
+    card.className = "job";
+
+    const title = document.createElement("h3");
+    title.textContent = "Job: " + job.description;
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      "Customer: " + job.customerName +
+      " | Vehicle: " + job.vehicleName +
+      " | Registration: " + job.registration +
+      " | Mechanic: " + job.mechanicName;
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + job.status;
+
+    const select = document.createElement("select");
+
+    ["Pending", "In Progress", "Completed"].forEach(value => {
+
+      const option = document.createElement("option");
+
+      option.value = value;
+      option.textContent = value;
+
+      select.appendChild(option);
+
+    });
+
+    select.value = job.status;
+
+    select.onchange = function() {
+      updateStatus(job.id, this.value);
+    };
+
+    card.append(title, details, status, select);
+
+    list.appendChild(card);
+
+  });
+
+}
+
+// Initial loading
+updateCustomerOptions();
+updateMechanics();
+displayJobs();
+
+</script>
+
+</body>
+</html>
