@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garage Staff Management</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  padding: 15px;
+}
+
+h1, h2 {
+  color: #12345a;
+}
+
+form, .staff-card, .assignment {
+  background: white;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px #ddd;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  box-sizing: border-box;
+}
+
+button {
+  background: #12345a;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.staff-card p {
+  margin: 7px 0;
+}
+
+.delete {
+  background: #d62828;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>AutoGarage Manager</h1>
+<h2>Staff Management System</h2>
+
+<form id="staffForm">
+
+  <h3>Register New Employee</h3>
+
+  <label>Employee Name</label>
+  <input type="text" id="name" required>
+
+  <label>Phone Number</label>
+  <input type="tel" id="phone" required>
+
+  <label>Job Position</label>
+  <select id="position">
+    <option>Mechanic</option>
+    <option>Senior Mechanic</option>
+    <option>Electrician</option>
+    <option>Auto Technician</option>
+    <option>Workshop Supervisor</option>
+    <option>Receptionist</option>
+  </select>
+
+  <label>Employee ID</label>
+  <input type="text" id="employeeId" required>
+
+  <button type="submit">Register Employee</button>
+
+</form>
+
+<h2>Registered Staff</h2>
+
+<div id="staffList"></div>
+
+<h2>Assign Repair Job</h2>
+
+<div class="assignment">
+
+  <label>Select Mechanic</label>
+  <select id="mechanic"></select>
+
+  <label>Repair Job Description</label>
+  <input
+    type="text"
+    id="jobDescription"
+    placeholder="Example: Toyota engine repair"
+  >
+
+  <button onclick="assignJob()">
+    Assign Job
+  </button>
+
+</div>
+
+<h2>Assigned Jobs</h2>
+
+<div id="jobList"></div>
+
+<script>
+
+// Load saved employees and jobs
+let staff = JSON.parse(
+  localStorage.getItem("garageStaff")
+) || [];
+
+let jobs = JSON.parse(
+  localStorage.getItem("garageStaffJobs")
+) || [];
+
+// Register employee
+document.getElementById("staffForm")
+.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const employee = {
+    id: document.getElementById("employeeId").value.trim(),
+    name: document.getElementById("name").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    position: document.getElementById("position").value
+  };
+
+  if (staff.some(s => s.id.toLowerCase() === employee.id.toLowerCase())) {
+    alert("This Employee ID already exists.");
+    return;
+  }
+
+  staff.push(employee);
+
+  saveData();
+
+  this.reset();
+
+  displayStaff();
+
+});
+
+// Save records
+function saveData() {
+
+  localStorage.setItem(
+    "garageStaff",
+    JSON.stringify(staff)
+  );
+
+  localStorage.setItem(
+    "garageStaffJobs",
+    JSON.stringify(jobs)
+  );
+
+}
+
+// Display employees
+function displayStaff() {
+
+  const staffList = document.getElementById("staffList");
+
+  staffList.innerHTML = "";
+
+  staff.forEach(employee => {
+
+    const card = document.createElement("div");
+
+    card.className = "staff-card";
+
+    const name = document.createElement("h3");
+    name.textContent = employee.name;
+
+    const id = document.createElement("p");
+    id.textContent = "Employee ID: " + employee.id;
+
+    const phone = document.createElement("p");
+    phone.textContent = "Phone: " + employee.phone;
+
+    const position = document.createElement("p");
+    position.textContent = "Position: " + employee.position;
+
+    card.append(name, id, phone, position);
+
+    staffList.appendChild(card);
+
+  });
+
+  updateMechanics();
+
+}
+
+// Display mechanics in assignment dropdown
+function updateMechanics() {
+
+  const select = document.getElementById("mechanic");
+
+  select.innerHTML = "";
+
+  const mechanics = staff.filter(employee =>
+    ["Mechanic", "Senior Mechanic", "Electrician",
+     "Auto Technician"].includes(employee.position)
+  );
+
+  mechanics.forEach(employee => {
+
+    const option = document.createElement("option");
+
+    option.value = employee.id;
+    option.textContent = employee.name + " (" + employee.position + ")";
+
+    select.appendChild(option);
+
+  });
+
+}
+
+// Assign repair job
+function assignJob() {
+
+  const mechanicId =
+    document.getElementById("mechanic").value;
+
+  const description =
+    document.getElementById("jobDescription").value.trim();
+
+  const mechanic = staff.find(
+    employee => employee.id === mechanicId
+  );
+
+  if (!mechanic) {
+    alert("Please register a mechanic first.");
+    return;
+  }
+
+  if (!description) {
+    alert("Please enter the repair job.");
+    return;
+  }
+
+  const job = {
+    id: Date.now(),
+    mechanicId: mechanic.id,
+    mechanicName: mechanic.name,
+    description: description,
+    status: "Assigned",
+    date: new Date().toISOString()
+  };
+
+  jobs.push(job);
+
+  saveData();
+
+  document.getElementById("jobDescription").value = "";
+
+  displayJobs();
+
+}
+
+// Display assigned jobs
+function displayJobs() {
+
+  const jobList = document.getElementById("jobList");
+
+  jobList.innerHTML = "";
+
+  jobs.forEach(job => {
+
+    const card = document.createElement("div");
+
+    card.className = "staff-card";
+
+    const title = document.createElement("h3");
+    title.textContent = job.description;
+
+    const mechanic = document.createElement("p");
+    mechanic.textContent = "Assigned to: " + job.mechanicName;
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + job.status;
+
+    const button = document.createElement("button");
+    button.textContent = "Mark Completed";
+
+    button.onclick = function() {
+      job.status = "Completed";
+      saveData();
+      displayJobs();
+    };
+
+    card.append(title, mechanic, status, button);
+
+    jobList.appendChild(card);
+
+  });
+
+}
+
+// Load saved information
+displayStaff();
+displayJobs();
+
+</script>
+
+</body>
+</html>
