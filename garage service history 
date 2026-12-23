@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Garage Service History</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  padding: 15px;
+}
+
+h1, h2 {
+  color: #12345a;
+}
+
+.section {
+  background: white;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px #ddd;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  box-sizing: border-box;
+}
+
+button {
+  background: #12345a;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+}
+
+.record {
+  background: #f8fafc;
+  border-left: 4px solid #12345a;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>AutoGarage Manager</h1>
+<h2>Vehicle Service History</h2>
+
+<div class="section">
+
+<h3>Add Service Record</h3>
+
+<input id="customer" placeholder="Customer name">
+
+<input id="vehicle" placeholder="Vehicle make and model">
+
+<input id="registration" placeholder="Registration number">
+
+<input id="mechanic" placeholder="Mechanic name">
+
+<textarea id="repair" placeholder="Repair performed"></textarea>
+
+<input id="cost" type="number" min="0" step="0.01"
+placeholder="Repair cost in GH₵">
+
+<input id="serviceDate" type="date">
+
+<textarea id="notes" placeholder="Additional service notes"></textarea>
+
+<button onclick="addRecord()">
+Save Service Record
+</button>
+
+</div>
+
+<div class="section">
+
+<h2>Search Vehicle History</h2>
+
+<input
+id="search"
+placeholder="Enter registration number"
+oninput="displayRecords()"
+>
+
+</div>
+
+<div class="section">
+
+<h2>Previous Service Records</h2>
+
+<div id="history"></div>
+
+</div>
+
+<script>
+
+// Load service records
+let records = JSON.parse(
+  localStorage.getItem("garageServiceHistory")
+) || [];
+
+// Save service records
+function saveRecords() {
+
+  localStorage.setItem(
+    "garageServiceHistory",
+    JSON.stringify(records)
+  );
+
+}
+
+// Add new service record
+function addRecord() {
+
+  const customer = document.getElementById("customer").value.trim();
+
+  const vehicle = document.getElementById("vehicle").value.trim();
+
+  const registration = document.getElementById("registration").value.trim();
+
+  const mechanic = document.getElementById("mechanic").value.trim();
+
+  const repair = document.getElementById("repair").value.trim();
+
+  const cost = Number(document.getElementById("cost").value);
+
+  const serviceDate = document.getElementById("serviceDate").value;
+
+  const notes = document.getElementById("notes").value.trim();
+
+  if (
+    !customer ||
+    !vehicle ||
+    !registration ||
+    !mechanic ||
+    !repair ||
+    !serviceDate ||
+    document.getElementById("cost").value === "" ||
+    !Number.isFinite(cost) ||
+    cost < 0
+  ) {
+
+    alert("Please complete all required fields correctly.");
+    return;
+
+  }
+
+  records.push({
+
+    id: Date.now().toString(),
+
+    customer,
+    vehicle,
+
+    registration: registration.toUpperCase(),
+
+    mechanic,
+    repair,
+    cost,
+    serviceDate,
+    notes
+
+  });
+
+  saveRecords();
+
+  // Clear form
+  document.getElementById("customer").value = "";
+  document.getElementById("vehicle").value = "";
+  document.getElementById("registration").value = "";
+  document.getElementById("mechanic").value = "";
+  document.getElementById("repair").value = "";
+  document.getElementById("cost").value = "";
+  document.getElementById("serviceDate").value = "";
+  document.getElementById("notes").value = "";
+
+  displayRecords();
+
+  alert("Service record saved successfully!");
+
+}
+
+// Display service history
+function displayRecords() {
+
+  const history = document.getElementById("history");
+
+  const search = document.getElementById("search")
+    .value.trim().toUpperCase();
+
+  history.innerHTML = "";
+
+  const filtered = records.filter(record =>
+    record.registration.toUpperCase().includes(search)
+  );
+
+  if (filtered.length === 0) {
+
+    history.textContent = "No service records found.";
+
+    return;
+
+  }
+
+  // Newest service first
+  filtered.sort((a, b) =>
+    b.serviceDate.localeCompare(a.serviceDate)
+  );
+
+  filtered.forEach(record => {
+
+    const card = document.createElement("div");
+
+    card.className = "record";
+
+    const title = document.createElement("h3");
+    title.textContent = record.vehicle;
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      "Customer: " + record.customer +
+      " | Registration: " + record.registration +
+      " | Mechanic: " + record.mechanic +
+      " | Date: " + record.serviceDate +
+      " | Cost: GH₵" + record.cost.toFixed(2);
+
+    const repair = document.createElement("p");
+    repair.textContent = "Repair: " + record.repair;
+
+    const notes = document.createElement("p");
+    notes.textContent = "Notes: " + (record.notes || "None");
+
+    card.append(title, details, repair, notes);
+
+    history.appendChild(card);
+
+  });
+
+}
+
+// Load records when page opens
+displayRecords();
+
+</script>
+
+</body>
+</html>
